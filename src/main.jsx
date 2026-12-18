@@ -21,6 +21,7 @@ function App() {
   const [texture, setTexture] = useState('all');
   const [visibleCount, setVisibleCount] = useState(100);
   const [failedUrls, setFailedUrls] = useState(() => new Set());
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const candidates = useMemo(() => {
     const search = query.trim().toLowerCase().match(/^(male|female)_([a-z]+)_(\d+)_(\d+)$/);
@@ -54,8 +55,9 @@ function App() {
     <nav className="tabs">{[['all', 'Tất cả'], ['male', 'Nam'], ['female', 'Nữ']].map(([value, label]) => <button key={value} className={gender === value ? 'active' : ''} onClick={() => setGender(value)}>{label}</button>)}</nav>
     <div className="stats">{candidates.length.toLocaleString()} URL đang tìm • Hiển thị {Math.min(visibleCount, availableItems.length).toLocaleString()} • Nguồn: {CDN}/{gender === 'all' ? '{gender}' : gender}/{type}/...</div>
     {!candidates.length && <div className="empty">Không có URL phù hợp.</div>}
-    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={() => setFailedUrls((previous) => new Set(previous).add(item.url))} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
+    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url} onClick={() => setSelectedImage(item)}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={() => setFailedUrls((previous) => new Set(previous).add(item.url))} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
     {visibleCount < availableItems.length && <button className="load-more" onClick={() => setVisibleCount((value) => value + 100)}>Tải thêm 100 ảnh</button>}
+    {selectedImage && <div className="modal-backdrop" role="presentation" onClick={() => setSelectedImage(null)}><div className="modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setSelectedImage(null)} aria-label="Đóng">×</button><img src={selectedImage.url} alt={selectedImage.file} /><div className="modal-title">{selectedImage.file}</div><div className="modal-meta">{selectedImage.gender.toUpperCase()} · {selectedImage.type} · drawable {selectedImage.drawable} · texture {selectedImage.texture}</div></div></div>}
   </main>;
 }
 
