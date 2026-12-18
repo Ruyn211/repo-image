@@ -47,7 +47,7 @@ function App() {
     <nav className="tabs">{[['all', 'Tất cả'], ['male', 'Nam'], ['female', 'Nữ']].map(([value, label]) => <button key={value} className={gender === value ? 'active' : ''} onClick={() => setGender(value)}>{label}</button>)}</nav>
     <div className="stats">{candidates.length.toLocaleString()} URL đang tìm • Hiển thị {Math.min(visibleCount, candidates.length).toLocaleString()} • Nguồn: {CDN}/{gender === 'all' ? '{gender}' : gender}/{type}/...</div>
     {!candidates.length && <div className="empty">Không có URL phù hợp.</div>}
-    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={(event) => { event.currentTarget.closest('.card').remove(); }} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
+    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={(event) => { event.currentTarget.closest('.card').remove(); setVisibleCount((value) => Math.min(value + 1, candidates.length)); }} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
     {visibleCount < candidates.length && <button className="load-more" onClick={() => setVisibleCount((value) => value + 100)}>Tải thêm 100 ảnh</button>}
   </main>;
 }
