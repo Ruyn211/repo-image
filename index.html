@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clothing Cloud Checker</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    body { max-width: 900px; margin: 0 auto; padding: 32px 18px; background: #0d1117; color: #e6edf3; }
+    h1 { margin-bottom: 8px; } p { color: #8b949e; }
+    form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 24px 0; }
+    label { display: grid; gap: 5px; color: #8b949e; font-size: 12px; }
+    input, select, button { border: 1px solid #30363d; border-radius: 6px; padding: 10px; background: #161b22; color: #e6edf3; }
+    button { cursor: pointer; background: #238636; border-color: #2ea043; font-weight: 700; }
+    .result { min-height: 220px; display: grid; place-items: center; padding: 20px; border: 1px solid #30363d; border-radius: 10px; background: #161b22; }
+    img { max-width: 100%; max-height: 420px; object-fit: contain; }
+    code { word-break: break-all; color: #79c0ff; }
+    @media (max-width: 650px) { form { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <h1>Clothing Cloud Checker</h1>
+  <p>Kiểm tra ảnh clothing theo format của ox_inventory.</p>
+  <form id="form">
+    <label>Gender<select id="gender"><option>male</option><option>female</option></select></label>
+    <label>Type<input id="type" value="tshirt" pattern="[a-z]+" required></label>
+    <label>Drawable<input id="drawable" type="number" min="0" value="0" required></label>
+    <label>Texture<input id="texture" type="number" min="0" value="0" required></label>
+    <button type="submit">Kiểm tra ảnh</button>
+  </form>
+  <div class="result"><div id="output">Chọn thông số rồi bấm kiểm tra.</div></div>
+  <script>
+    const form = document.querySelector('#form');
+    const output = document.querySelector('#output');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const gender = document.querySelector('#gender').value;
+      const type = document.querySelector('#type').value.toLowerCase().replace(/[^a-z]/g, '');
+      const drawable = document.querySelector('#drawable').value;
+      const texture = document.querySelector('#texture').value;
+      const file = `${gender}_${type}_${drawable}_${texture}.webp`;
+      const url = `clothing/${gender}/${type}/${file}`;
+      output.innerHTML = `<img src="${url}" alt="${file}" onerror="this.outerHTML='<p>Không tìm thấy ảnh: <code>${url}</code></p>'"><p><code>${url}</code></p>`;
+    });
+  </script>
+</body>
+</html>
