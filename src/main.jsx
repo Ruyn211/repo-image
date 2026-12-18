@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 
 const CDN = 'https://cloud.g4vn.com.vn/clothing';
-const TYPES = ['mask', 'helmet', 'ears', 'glasses', 'chain', 'tshirt', 'torso', 'bproof', 'bracelets', 'watches', 'bag', 'pants', 'shoes', 'arms'];
-const MAX_DRAWABLE = 1000;
+const FEMALE_DRAWABLE_MAX = { arms: 270, bag: 578, bproof: 149, bracelets: 22, chain: 559, ears: 22, glasses: 106, helmet: 302, mask: 314, pants: 346, shoes: 389, torso: 1694, tshirt: 810, watches: 48 };
+const TYPES = Object.keys(FEMALE_DRAWABLE_MAX);
 const MAX_TEXTURE = 15;
 
 function makeItem(gender, type, drawable, texture) {
@@ -13,7 +13,7 @@ function makeItem(gender, type, drawable, texture) {
 }
 
 function App() {
-  const [gender, setGender] = useState('all');
+  const [gender, setGender] = useState('female');
   const [query, setQuery] = useState('');
   const [type, setType] = useState('tshirt');
   const [drawable, setDrawable] = useState('all');
@@ -28,13 +28,16 @@ function App() {
     const selectedTexture = search ? search[4] : texture;
     const genders = search ? [search[1]] : gender === 'all' ? ['male', 'female'] : [gender];
     if (!selectedType) return [];
-    const drawables = selectedDrawable === 'all' ? Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => MAX_DRAWABLE - i) : [Number(selectedDrawable)];
     const textures = selectedTexture === 'all' ? Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => i) : [Number(selectedTexture)];
-    return genders.flatMap((itemGender) => drawables.flatMap((itemDrawable) => textures.map((itemTexture) => makeItem(itemGender, selectedType, itemDrawable, itemTexture))));
+    return genders.flatMap((itemGender) => {
+      const maxDrawable = itemGender === 'female' ? FEMALE_DRAWABLE_MAX[selectedType] ?? 0 : 1694;
+      const drawables = selectedDrawable === 'all' ? Array.from({ length: maxDrawable + 1 }, (_, i) => maxDrawable - i) : [Number(selectedDrawable)];
+      return drawables.flatMap((itemDrawable) => textures.map((itemTexture) => makeItem(itemGender, selectedType, itemDrawable, itemTexture)));
+    });
   }, [gender, query, type, drawable, texture]);
 
   useEffect(() => { setFailedUrls(new Set()); setVisibleCount(100); }, [gender, query, type, drawable, texture]);
-  const reset = () => { setGender('all'); setQuery(''); setType('tshirt'); setDrawable('all'); setTexture('all'); };
+  const reset = () => { setGender('female'); setQuery(''); setType('tshirt'); setDrawable('all'); setTexture('all'); };
   const availableItems = candidates.filter((item) => !failedUrls.has(item.url));
   const visibleItems = availableItems.slice(0, visibleCount);
 
@@ -43,7 +46,7 @@ function App() {
     <section className="toolbar">
       <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: male_torso_123_4" />
       <select value={type} onChange={(event) => setType(event.target.value)}>{TYPES.map((item) => <option key={item}>{item}</option>)}</select>
-      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => { const value = MAX_DRAWABLE - i; return <option key={value} value={value}>Drawable {value}</option>; })}</select>
+      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : 1694) + 1 }, (_, i) => { const value = (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : 1694) - i; return <option key={value} value={value}>Drawable {value}</option>; })}</select>
       <select value={texture} onChange={(event) => setTexture(event.target.value)}><option value="all">Tất cả texture</option>{Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => <option key={i} value={i}>Texture {i}</option>)}</select>
       <button onClick={reset}>Xóa bộ lọc</button>
     </section>
