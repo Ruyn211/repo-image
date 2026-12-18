@@ -1,6 +1,6 @@
 # Clothing Cloud
 
-Static clothing image CDN and searchable gallery for the FiveM `ox_inventory` clothing system.
+React + Vite clothing image CDN and searchable gallery for the FiveM `ox_inventory` clothing system.
 
 ## URL format
 
@@ -25,6 +25,21 @@ clothing/
 ```
 
 The home page supports search, gender tabs, type, drawable, and texture filters.
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+Production build:
+
+```bash
+npm run build
+```
+
+GitHub Actions deploys the `dist/` output automatically on every push to `main`.
 
 ## GitHub Pages
 
