@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 
@@ -19,6 +19,7 @@ function App() {
   const [drawable, setDrawable] = useState('all');
   const [texture, setTexture] = useState('all');
   const [visibleCount, setVisibleCount] = useState(100);
+  const [failedUrls, setFailedUrls] = useState(() => new Set());
 
   const candidates = useMemo(() => {
     const search = query.trim().toLowerCase().match(/^(male|female)_([a-z]+)_(\d+)_(\d+)$/);
@@ -32,8 +33,10 @@ function App() {
     return genders.flatMap((itemGender) => drawables.flatMap((itemDrawable) => textures.map((itemTexture) => makeItem(itemGender, selectedType, itemDrawable, itemTexture))));
   }, [gender, query, type, drawable, texture]);
 
-  const reset = () => { setGender('all'); setQuery(''); setType('tshirt'); setDrawable('all'); setTexture('all'); setVisibleCount(100); };
-  const visibleItems = candidates.slice(0, visibleCount);
+  useEffect(() => { setFailedUrls(new Set()); setVisibleCount(100); }, [gender, query, type, drawable, texture]);
+  const reset = () => { setGender('all'); setQuery(''); setType('tshirt'); setDrawable('all'); setTexture('all'); };
+  const availableItems = candidates.filter((item) => !failedUrls.has(item.url));
+  const visibleItems = availableItems.slice(0, visibleCount);
 
   return <main className="shell">
     <header><div><h1>Clothing Cloud</h1><p className="sub">Tìm ảnh trực tiếp từ cloud.g4vn.com.vn cho ox_inventory</p></div><div className="badge">REMOTE CDN • WEBP</div></header>
@@ -45,10 +48,10 @@ function App() {
       <button onClick={reset}>Xóa bộ lọc</button>
     </section>
     <nav className="tabs">{[['all', 'Tất cả'], ['male', 'Nam'], ['female', 'Nữ']].map(([value, label]) => <button key={value} className={gender === value ? 'active' : ''} onClick={() => setGender(value)}>{label}</button>)}</nav>
-    <div className="stats">{candidates.length.toLocaleString()} URL đang tìm • Hiển thị {Math.min(visibleCount, candidates.length).toLocaleString()} • Nguồn: {CDN}/{gender === 'all' ? '{gender}' : gender}/{type}/...</div>
+    <div className="stats">{candidates.length.toLocaleString()} URL đang tìm • Hiển thị {Math.min(visibleCount, availableItems.length).toLocaleString()} • Nguồn: {CDN}/{gender === 'all' ? '{gender}' : gender}/{type}/...</div>
     {!candidates.length && <div className="empty">Không có URL phù hợp.</div>}
-    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={(event) => { event.currentTarget.closest('.card').remove(); setVisibleCount((value) => Math.min(value + 1, candidates.length)); }} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
-    {visibleCount < candidates.length && <button className="load-more" onClick={() => setVisibleCount((value) => value + 100)}>Tải thêm 100 ảnh</button>}
+    <section className="grid">{visibleItems.map((item) => <article className="card" key={item.url}><div className="preview"><img loading="lazy" src={item.url} alt={item.file} onError={() => setFailedUrls((previous) => new Set(previous).add(item.url))} /></div><div className="info"><div className="title">{item.file}</div><div className="meta">{item.gender.toUpperCase()} · {item.type} · drawable {item.drawable} · texture {item.texture}</div></div></article>)}</section>
+    {visibleCount < availableItems.length && <button className="load-more" onClick={() => setVisibleCount((value) => value + 100)}>Tải thêm 100 ảnh</button>}
   </main>;
 }
 
