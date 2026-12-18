@@ -1,30 +1,22 @@
 # Clothing Cloud
 
-React + Vite clothing image CDN and searchable gallery for the FiveM `ox_inventory` clothing system.
+React + Vite clothing image CDN and searchable gallery for the FiveM `ox_inventory` clothing system. Images are loaded directly from `https://cloud.g4vn.com.vn`, not copied into this repository.
 
 ## URL format
 
 ```text
-https://YOUR-DOMAIN/clothing/{gender}/{type}/{gender}_{type}_{drawable}_{texture}.webp
+https://cloud.g4vn.com.vn/clothing/{gender}/{type}/{gender}_{type}_{drawable}_{texture}.webp
 ```
 
 Example:
 
 ```text
-https://YOUR-DOMAIN/clothing/male/tshirt/male_tshirt_0_0.webp
+https://cloud.g4vn.com.vn/clothing/male/tshirt/male_tshirt_0_0.webp
 ```
 
-All clothing assets stay under `clothing/`, separated by gender and type. The
-folder layout matches the current `ox_inventory` resolver and the local
-`ox_inventory_clothing/clothing` capture output:
-
-```text
-clothing/
-├── male/torso/
-└── female/tshirt/
-```
-
-The home page supports search, gender tabs, type, drawable, and texture filters.
+The page supports search, gender tabs, type, drawable (0-1000), and texture
+(0-15) filters. It generates remote URLs on demand so the repository does not
+need to contain thousands of image files.
 
 ## Development
 
