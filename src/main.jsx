@@ -4,6 +4,7 @@ import './index.css';
 
 const CDN = 'https://cloud.g4vn.com.vn/clothing';
 const FEMALE_DRAWABLE_MAX = { arms: 270, bag: 578, bproof: 149, bracelets: 22, chain: 559, ears: 22, glasses: 106, helmet: 302, mask: 314, pants: 346, shoes: 389, torso: 1694, tshirt: 810, watches: 48 };
+const MALE_DRAWABLE_MAX = { arms: 252, bag: 556, bproof: 116, bracelets: 15, chain: 410, ears: 41, glasses: 81, helmet: 342, mask: 311, pants: 371, shoes: 361, torso: 1301, tshirt: 382, watches: 56 };
 const TYPES = Object.keys(FEMALE_DRAWABLE_MAX);
 const MAX_TEXTURE = 15;
 
@@ -30,7 +31,7 @@ function App() {
     if (!selectedType) return [];
     const textures = selectedTexture === 'all' ? Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => i) : [Number(selectedTexture)];
     return genders.flatMap((itemGender) => {
-      const maxDrawable = itemGender === 'female' ? FEMALE_DRAWABLE_MAX[selectedType] ?? 0 : 1694;
+      const maxDrawable = itemGender === 'female' ? FEMALE_DRAWABLE_MAX[selectedType] ?? 0 : MALE_DRAWABLE_MAX[selectedType] ?? 0;
       const drawables = selectedDrawable === 'all' ? Array.from({ length: maxDrawable + 1 }, (_, i) => maxDrawable - i) : [Number(selectedDrawable)];
       return drawables.flatMap((itemDrawable) => textures.map((itemTexture) => makeItem(itemGender, selectedType, itemDrawable, itemTexture)));
     });
@@ -46,7 +47,7 @@ function App() {
     <section className="toolbar">
       <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: male_torso_123_4" />
       <select value={type} onChange={(event) => setType(event.target.value)}>{TYPES.map((item) => <option key={item}>{item}</option>)}</select>
-      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : 1694) + 1 }, (_, i) => { const value = (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : 1694) - i; return <option key={value} value={value}>Drawable {value}</option>; })}</select>
+      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : gender === 'male' ? MALE_DRAWABLE_MAX[type] : Math.max(FEMALE_DRAWABLE_MAX[type] ?? 0, MALE_DRAWABLE_MAX[type] ?? 0)) + 1 }, (_, i) => { const value = (gender === 'female' ? FEMALE_DRAWABLE_MAX[type] : gender === 'male' ? MALE_DRAWABLE_MAX[type] : Math.max(FEMALE_DRAWABLE_MAX[type] ?? 0, MALE_DRAWABLE_MAX[type] ?? 0)) - i; return <option key={value} value={value}>Drawable {value}</option>; })}</select>
       <select value={texture} onChange={(event) => setTexture(event.target.value)}><option value="all">Tất cả texture</option>{Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => <option key={i} value={i}>Texture {i}</option>)}</select>
       <button onClick={reset}>Xóa bộ lọc</button>
     </section>
