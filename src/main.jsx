@@ -27,7 +27,7 @@ function App() {
     const selectedTexture = search ? search[4] : texture;
     const genders = search ? [search[1]] : gender === 'all' ? ['male', 'female'] : [gender];
     if (!selectedType) return [];
-    const drawables = selectedDrawable === 'all' ? Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => i) : [Number(selectedDrawable)];
+    const drawables = selectedDrawable === 'all' ? Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => MAX_DRAWABLE - i) : [Number(selectedDrawable)];
     const textures = selectedTexture === 'all' ? Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => i) : [Number(selectedTexture)];
     return genders.flatMap((itemGender) => drawables.flatMap((itemDrawable) => textures.map((itemTexture) => makeItem(itemGender, selectedType, itemDrawable, itemTexture))));
   }, [gender, query, type, drawable, texture]);
@@ -40,7 +40,7 @@ function App() {
     <section className="toolbar">
       <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: male_torso_123_4" />
       <select value={type} onChange={(event) => setType(event.target.value)}>{TYPES.map((item) => <option key={item}>{item}</option>)}</select>
-      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => <option key={i} value={i}>Drawable {i}</option>)}</select>
+      <select value={drawable} onChange={(event) => { setDrawable(event.target.value); setVisibleCount(100); }}><option value="all">Tất cả drawable</option>{Array.from({ length: MAX_DRAWABLE + 1 }, (_, i) => { const value = MAX_DRAWABLE - i; return <option key={value} value={value}>Drawable {value}</option>; })}</select>
       <select value={texture} onChange={(event) => setTexture(event.target.value)}><option value="all">Tất cả texture</option>{Array.from({ length: MAX_TEXTURE + 1 }, (_, i) => <option key={i} value={i}>Texture {i}</option>)}</select>
       <button onClick={reset}>Xóa bộ lọc</button>
     </section>
