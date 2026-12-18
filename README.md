@@ -1,6 +1,6 @@
 # Clothing Cloud
 
-Static clothing image CDN and checker for the FiveM `ox_inventory` clothing system.
+Static clothing image CDN and searchable gallery for the FiveM `ox_inventory` clothing system.
 
 ## URL format
 
@@ -14,8 +14,17 @@ Example:
 https://YOUR-DOMAIN/clothing/male/tshirt/male_tshirt_0_0.webp
 ```
 
-The folder layout matches the current `ox_inventory` resolver and the local
-`ox_inventory_clothing/clothing` capture output.
+All clothing assets stay under `clothing/`, separated by gender and type. The
+folder layout matches the current `ox_inventory` resolver and the local
+`ox_inventory_clothing/clothing` capture output:
+
+```text
+clothing/
+├── male/torso/
+└── female/tshirt/
+```
+
+The home page supports search, gender tabs, type, drawable, and texture filters.
 
 ## GitHub Pages
 
